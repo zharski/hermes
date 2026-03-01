@@ -1,5 +1,7 @@
 # Dependencies
 node_modules/
+.emdash.json
+
 
 # Build output
 dist/
@@ -22,6 +24,7 @@ __pycache__/
 .idea/
 *.swp
 *.swo
+.claude/settings.local.json
 
 # OS
 .DS_Store

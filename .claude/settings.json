@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "echo \"$(date '+%Y-%m-%d %H:%M %Z') | $(date +%A) | Week $(date +%V)\""
+          }
+        ]
+      }
+    ]
+  }
+}
