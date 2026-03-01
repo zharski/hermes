@@ -1,0 +1,103 @@
+import { useCallback, useState } from "react";
+import type { SummaryResult, SummarizeProgress } from "../../lib/types";
+import {
+  fetchTranscript,
+  summarize as apiSummarize,
+} from "../../lib/api";
+import {
+  getCachedSummary,
+  cacheSummary,
+  clearCachedSummary,
+} from "../../lib/cache";
+
+interface UseSummarizeReturn {
+  summary: SummaryResult | null;
+  progress: SummarizeProgress;
+  error: string | null;
+  isLoading: boolean;
+  summarize: (videoId: string, title: string, channel: string) => Promise<void>;
+  regenerate: (videoId: string, title: string, channel: string) => Promise<void>;
+  loadCached: (videoId: string) => Promise<boolean>;
+}
+
+export function useSummarize(): UseSummarizeReturn {
+  const [summary, setSummary] = useState<SummaryResult | null>(null);
+  const [progress, setProgress] = useState<SummarizeProgress>({
+    status: "idle",
+  });
+  const [error, setError] = useState<string | null>(null);
+
+  const isLoading = ["fetching_transcript", "summarizing", "merging"].includes(
+    progress.status,
+  );
+
+  const loadCached = useCallback(
+    async (videoId: string): Promise<boolean> => {
+      const cached = await getCachedSummary(videoId);
+      if (cached) {
+        setSummary(cached);
+        setProgress({ status: "done" });
+        setError(null);
+        return true;
+      }
+      return false;
+    },
+    [],
+  );
+
+  const runPipeline = useCallback(
+    async (videoId: string, title: string, channel: string) => {
+      setSummary(null);
+      setError(null);
+
+      try {
+        setProgress({ status: "fetching_transcript" });
+        const { transcript } = await fetchTranscript(videoId);
+
+        const result = await apiSummarize(
+          transcript,
+          title,
+          channel,
+          setProgress,
+        );
+
+        setSummary(result);
+        setProgress({ status: "done" });
+        await cacheSummary(videoId, result);
+      } catch (err) {
+        const message = err instanceof Error ? err.message : "Unknown error";
+        setError(message);
+        setProgress({ status: "error", error: message });
+      }
+    },
+    [],
+  );
+
+  const summarizeVideo = useCallback(
+    async (videoId: string, title: string, channel: string) => {
+      const cached = await loadCached(videoId);
+      if (!cached) {
+        await runPipeline(videoId, title, channel);
+      }
+    },
+    [loadCached, runPipeline],
+  );
+
+  const regenerate = useCallback(
+    async (videoId: string, title: string, channel: string) => {
+      await clearCachedSummary(videoId);
+      await runPipeline(videoId, title, channel);
+    },
+    [runPipeline],
+  );
+
+  return {
+    summary,
+    progress,
+    error,
+    isLoading,
+    summarize: summarizeVideo,
+    regenerate,
+    loadCached,
+  };
+}

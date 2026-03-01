@@ -1,7 +1,7 @@
 ---
 id: task-05
 title: "Build side panel React app"
-status: pending
+status: done
 priority: high
 blocked_by: [task-04]
 blocks: [task-08]
