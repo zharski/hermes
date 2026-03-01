@@ -1,0 +1,2 @@
+# Pinned dependencies for Docker builds
+# Will be populated as packages are approved and added
