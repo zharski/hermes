@@ -1,7 +1,7 @@
 ---
 id: task-03a
 title: "Build summarization core with LLM provider abstraction"
-status: pending
+status: done
 priority: high
 blocked_by: [task-02b]
 blocks: [task-03b]

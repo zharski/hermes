@@ -1,7 +1,7 @@
 ---
 id: task-03b
 title: "Add chunking pipeline for long transcripts"
-status: pending
+status: done
 priority: high
 blocked_by: [task-03a]
 blocks: [task-07]

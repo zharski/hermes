@@ -4,7 +4,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.config import get_settings
-from app.routes import health, save, transcript
+from app.routes import health, save, summarize, transcript
 
 
 @asynccontextmanager
@@ -30,3 +30,4 @@ app.add_middleware(
 app.include_router(health.router, prefix="/api")
 app.include_router(transcript.router, prefix="/api")
 app.include_router(save.router, prefix="/api")
+app.include_router(summarize.router, prefix="/api")
