@@ -14,12 +14,20 @@ export interface SummaryResult {
 export interface CachedSummary {
   videoId: string;
   summary: SummaryResult;
-  timestamp: number;
+  cachedAt: number;
 }
 
-export type SummarizeProgress =
-  | { status: "fetching_transcript" }
-  | { status: "summarizing"; chunk: number; totalChunks: number }
-  | { status: "merging" }
-  | { status: "done"; summary: SummaryResult }
-  | { status: "error"; message: string };
+export type SummarizeStatus =
+  | "idle"
+  | "fetching_transcript"
+  | "summarizing"
+  | "merging"
+  | "done"
+  | "error";
+
+export interface SummarizeProgress {
+  status: SummarizeStatus;
+  chunk?: number;
+  totalChunks?: number;
+  error?: string;
+}
