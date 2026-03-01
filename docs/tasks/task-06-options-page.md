@@ -1,7 +1,7 @@
 ---
 id: task-06
 title: "Build options/settings page"
-status: pending
+status: done
 priority: medium
 blocked_by: [task-04]
 blocks: [task-08]
