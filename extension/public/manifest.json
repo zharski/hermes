@@ -11,6 +11,9 @@
   "host_permissions": [
     "*://www.youtube.com/*"
   ],
+  "action": {
+    "default_title": "Hermes"
+  },
   "background": {
     "service_worker": "src/background/index.ts"
   },
