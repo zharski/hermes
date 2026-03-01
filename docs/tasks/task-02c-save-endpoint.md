@@ -1,7 +1,7 @@
 ---
 id: task-02c
 title: "Build Obsidian save endpoint"
-status: pending
+status: done
 priority: high
 blocked_by: [task-02a]
 blocks: [task-08]

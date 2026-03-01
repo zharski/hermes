@@ -1,7 +1,7 @@
 ---
 id: task-02a
 title: "Build server foundation (config, models, health)"
-status: pending
+status: done
 priority: critical
 blocked_by: [task-01]
 blocks: [task-02b, task-02c]

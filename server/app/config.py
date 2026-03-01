@@ -1,1 +1,46 @@
-# Placeholder — will be implemented in Task 2
+from functools import lru_cache
+
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+
+class Settings(BaseSettings):
+    # LLM provider
+    llm_provider: str = "openai"
+
+    # OpenAI
+    openai_api_key: str = ""
+    openai_model: str = "gpt-5"
+
+    # Gemini
+    gemini_api_key: str = ""
+    gemini_model: str = "gemini-3.0-flash"
+
+    # Chunking
+    chunk_token_size: int = 100000
+    chunk_overlap_tokens: int = 2000
+
+    # Summarization
+    summary_prompt: str = (
+        "You are a helpful assistant that summarizes YouTube video transcripts. "
+        "Provide a concise TL;DR (2-3 sentences) followed by bullet points of the main ideas."
+    )
+    summary_template: str = (
+        "# {{title}}\n"
+        "**Channel:** {{channel}}\n\n"
+        "## TL;DR\n{{tldr}}\n\n"
+        "## Key Points\n{{points}}"
+    )
+
+    # Obsidian vault
+    vault_path: str = "/vault"
+    vault_subfolder: str = "Hermes"
+
+    # Server
+    port: int = 3000
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()

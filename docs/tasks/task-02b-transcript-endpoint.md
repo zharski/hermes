@@ -1,7 +1,7 @@
 ---
 id: task-02b
 title: "Build transcript fetching endpoint"
-status: pending
+status: done
 priority: high
 blocked_by: [task-02a]
 blocks: [task-03a]
