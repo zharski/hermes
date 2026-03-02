@@ -13,7 +13,7 @@
 | 04 | Extension messaging (content script + SW) | pending | — | [task-04](task-04-extension-messaging.md) |
 | 05 | Side panel React app | done | 04 | [task-05](task-05-side-panel.md) |
 | 06 | Options/settings page | done | 04 | [task-06](task-06-options-page.md) |
-| 07 | Docker setup | pending | 03b | [task-07](task-07-docker.md) |
+| 07 | Docker setup | done | 03b | [task-07](task-07-docker.md) |
 | 08 | Integration testing & polish | pending | 05, 06, 07, 02c | [task-08](task-08-integration-testing.md) |
 
 ## Dependency Graph

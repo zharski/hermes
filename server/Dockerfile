@@ -14,6 +14,8 @@ RUN groupadd --system --gid 1001 appuser && \
 COPY --from=builder /install /usr/local
 COPY --chown=appuser:appuser app/ ./app/
 
+RUN mkdir -p /vault && chown appuser:appuser /vault
+
 USER appuser
 EXPOSE 3000
 

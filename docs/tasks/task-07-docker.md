@@ -1,7 +1,7 @@
 ---
 id: task-07
 title: "Verify and finalize Docker setup"
-status: pending
+status: done
 priority: medium
 blocked_by: [task-03b]
 blocks: [task-08]
