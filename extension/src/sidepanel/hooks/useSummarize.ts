@@ -17,7 +17,7 @@ interface UseSummarizeReturn {
   isLoading: boolean;
   summarize: (videoId: string, title: string, channel: string) => Promise<void>;
   regenerate: (videoId: string, title: string, channel: string) => Promise<void>;
-  loadCached: (videoId: string) => Promise<boolean>;
+  loadCached: (videoId: string, title?: string, channel?: string) => Promise<boolean>;
 }
 
 export function useSummarize(): UseSummarizeReturn {
@@ -32,12 +32,16 @@ export function useSummarize(): UseSummarizeReturn {
   );
 
   const loadCached = useCallback(
-    async (videoId: string): Promise<boolean> => {
+    async (videoId: string, title?: string, channel?: string): Promise<boolean> => {
       const cached = await getCachedSummary(videoId);
       if (cached) {
         setSummary(cached);
         setProgress({ status: "done" });
         setError(null);
+        // Backfill metadata for legacy cache entries
+        if (title) {
+          await cacheSummary(videoId, cached, title, channel);
+        }
         return true;
       }
       return false;
@@ -63,7 +67,7 @@ export function useSummarize(): UseSummarizeReturn {
 
         setSummary(result);
         setProgress({ status: "done" });
-        await cacheSummary(videoId, result);
+        await cacheSummary(videoId, result, title, channel);
       } catch (err) {
         const message = err instanceof Error ? err.message : "Unknown error";
         setError(message);

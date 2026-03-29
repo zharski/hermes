@@ -13,6 +13,8 @@ export interface SummaryResult {
 
 export interface CachedSummary {
   videoId: string;
+  title?: string;
+  channel?: string;
   summary: SummaryResult;
   cachedAt: number;
 }
