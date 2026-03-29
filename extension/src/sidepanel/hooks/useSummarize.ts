@@ -1,5 +1,5 @@
 import { useCallback, useState } from "react";
-import type { SummaryResult, SummarizeProgress } from "../../lib/types";
+import type { SummaryResult, SummarizeProgress, Chapter } from "../../lib/types";
 import {
   fetchTranscript,
   summarize as apiSummarize,
@@ -15,8 +15,8 @@ interface UseSummarizeReturn {
   progress: SummarizeProgress;
   error: string | null;
   isLoading: boolean;
-  summarize: (videoId: string, title: string, channel: string) => Promise<void>;
-  regenerate: (videoId: string, title: string, channel: string) => Promise<void>;
+  summarize: (videoId: string, title: string, channel: string, chapters?: Chapter[]) => Promise<void>;
+  regenerate: (videoId: string, title: string, channel: string, chapters?: Chapter[]) => Promise<void>;
   loadCached: (videoId: string, title?: string, channel?: string) => Promise<boolean>;
 }
 
@@ -44,13 +44,16 @@ export function useSummarize(): UseSummarizeReturn {
         }
         return true;
       }
+      setSummary(null);
+      setProgress({ status: "idle" });
+      setError(null);
       return false;
     },
     [],
   );
 
   const runPipeline = useCallback(
-    async (videoId: string, title: string, channel: string) => {
+    async (videoId: string, title: string, channel: string, chapters?: Chapter[]) => {
       setSummary(null);
       setError(null);
 
@@ -63,6 +66,7 @@ export function useSummarize(): UseSummarizeReturn {
           title,
           channel,
           setProgress,
+          chapters,
         );
 
         setSummary(result);
@@ -78,19 +82,19 @@ export function useSummarize(): UseSummarizeReturn {
   );
 
   const summarizeVideo = useCallback(
-    async (videoId: string, title: string, channel: string) => {
+    async (videoId: string, title: string, channel: string, chapters?: Chapter[]) => {
       const cached = await loadCached(videoId);
       if (!cached) {
-        await runPipeline(videoId, title, channel);
+        await runPipeline(videoId, title, channel, chapters);
       }
     },
     [loadCached, runPipeline],
   );
 
   const regenerate = useCallback(
-    async (videoId: string, title: string, channel: string) => {
+    async (videoId: string, title: string, channel: string, chapters?: Chapter[]) => {
       await clearCachedSummary(videoId);
-      await runPipeline(videoId, title, channel);
+      await runPipeline(videoId, title, channel, chapters);
     },
     [runPipeline],
   );

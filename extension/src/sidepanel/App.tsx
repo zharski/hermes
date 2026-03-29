@@ -38,11 +38,11 @@ export function App() {
   }, [video?.videoId, loadCached]);
 
   const handleSummarize = useCallback(() => {
-    if (video) summarize(video.videoId, video.title, video.channel);
+    if (video) summarize(video.videoId, video.title, video.channel, video.chapters);
   }, [video, summarize]);
 
   const handleRegenerate = useCallback(() => {
-    if (video) regenerate(video.videoId, video.title, video.channel);
+    if (video) regenerate(video.videoId, video.title, video.channel, video.chapters);
   }, [video, regenerate]);
 
   const handleSave = useCallback(async () => {

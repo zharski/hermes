@@ -27,12 +27,12 @@ async def _summarize_stream(
             if settings.llm_provider == "gemini":
                 result = await gemini_service.summarize_with_chunking(
                     data.transcript, data.video_title, data.channel_name,
-                    settings, on_progress,
+                    settings, on_progress, data.chapters,
                 )
             else:
                 result = await openai_service.summarize_with_chunking(
                     data.transcript, data.video_title, data.channel_name,
-                    settings, on_progress,
+                    settings, on_progress, data.chapters,
                 )
             await progress_queue.put({
                 "status": "done",

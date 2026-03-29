@@ -1,4 +1,4 @@
-import type { SummaryResult, SummarizeProgress } from "./types";
+import type { SummaryResult, SummarizeProgress, Chapter } from "./types";
 
 const DEFAULT_BACKEND_URL = "http://localhost:3000";
 
@@ -31,12 +31,17 @@ export async function summarize(
   videoTitle: string,
   channelName: string,
   onProgress: (progress: SummarizeProgress) => void,
+  chapters?: Chapter[],
 ): Promise<SummaryResult> {
   const base = await getBackendUrl();
+  const body: Record<string, unknown> = { transcript, videoTitle, channelName };
+  if (chapters && chapters.length > 0) {
+    body.chapters = chapters;
+  }
   const res = await fetch(`${base}/api/summarize`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ transcript, videoTitle, channelName }),
+    body: JSON.stringify(body),
   });
   if (!res.ok) {
     throw new Error(`Summarize request failed: ${res.status}`);

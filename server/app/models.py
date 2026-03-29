@@ -31,15 +31,28 @@ class TranscriptResponse(CamelModel):
 # --- Summarize ---
 
 
+class ChapterInput(CamelModel):
+    title: str
+    start_seconds: int
+
+
+class ChapterSummary(CamelModel):
+    title: str
+    timestamp: str
+    points: list[str]
+
+
 class SummarizeRequest(CamelModel):
     transcript: str
     video_title: str
     channel_name: str
+    chapters: list[ChapterInput] | None = None
 
 
 class SummaryResult(CamelModel):
     tldr: str
     points: list[str]
+    chapters: list[ChapterSummary] | None = None
     markdown: str
 
 
