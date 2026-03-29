@@ -12,6 +12,7 @@ import {
 
 interface UseSummarizeReturn {
   summary: SummaryResult | null;
+  transcript: string | null;
   progress: SummarizeProgress;
   error: string | null;
   isLoading: boolean;
@@ -22,6 +23,7 @@ interface UseSummarizeReturn {
 
 export function useSummarize(): UseSummarizeReturn {
   const [summary, setSummary] = useState<SummaryResult | null>(null);
+  const [transcript, setTranscript] = useState<string | null>(null);
   const [progress, setProgress] = useState<SummarizeProgress>({
     status: "idle",
   });
@@ -45,6 +47,7 @@ export function useSummarize(): UseSummarizeReturn {
         return true;
       }
       setSummary(null);
+      setTranscript(null);
       setProgress({ status: "idle" });
       setError(null);
       return false;
@@ -60,6 +63,7 @@ export function useSummarize(): UseSummarizeReturn {
       try {
         setProgress({ status: "fetching_transcript" });
         const { transcript } = await fetchTranscript(videoId);
+        setTranscript(transcript);
 
         const result = await apiSummarize(
           transcript,
@@ -101,6 +105,7 @@ export function useSummarize(): UseSummarizeReturn {
 
   return {
     summary,
+    transcript,
     progress,
     error,
     isLoading,

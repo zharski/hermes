@@ -4,9 +4,9 @@ services:
     ports:
       - "${PORT:-3000}:3000"
     volumes:
-      - ${VAULT_HOST_PATH:-./.vault}:/vault
+      - "${VAULT_HOST_PATH:-./.vault}:/vault"
     env_file:
-      - ./server/.env
+      - ./.env
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:3000/api/health')"]
       interval: 30s

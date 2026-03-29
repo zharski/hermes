@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 from collections.abc import AsyncGenerator
 
 from fastapi import APIRouter, Depends, Request
@@ -8,6 +9,8 @@ from sse_starlette.sse import EventSourceResponse
 from app.config import Settings, get_settings
 from app.models import SummarizeRequest
 from app.services import gemini_service, openai_service
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter()
 
@@ -24,6 +27,12 @@ async def _summarize_stream(
 
     async def run_summarization() -> None:
         try:
+            logger.info(
+                "[summarize] provider=%s chapters=%s chapter_titles=%s",
+                settings.llm_provider,
+                len(data.chapters) if data.chapters else 0,
+                [ch.title for ch in data.chapters] if data.chapters else [],
+            )
             if settings.llm_provider == "gemini":
                 result = await gemini_service.summarize_with_chunking(
                     data.transcript, data.video_title, data.channel_name,
@@ -34,11 +43,18 @@ async def _summarize_stream(
                     data.transcript, data.video_title, data.channel_name,
                     settings, on_progress, data.chapters,
                 )
+            logger.info(
+                "[summarize] result chapters=%s tldr_len=%d points=%d",
+                len(result.chapters) if result.chapters else 0,
+                len(result.tldr),
+                len(result.points),
+            )
             await progress_queue.put({
                 "status": "done",
                 "summary": result.model_dump(by_alias=True),
             })
         except Exception as exc:
+            logger.exception("[summarize] error: %s", exc)
             await progress_queue.put({"status": "error", "message": str(exc)})
         finally:
             await progress_queue.put(None)

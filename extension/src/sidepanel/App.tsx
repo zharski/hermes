@@ -16,6 +16,7 @@ export function App() {
   const video = useVideoDetection();
   const {
     summary,
+    transcript,
     progress,
     error,
     isLoading,
@@ -49,14 +50,18 @@ export function App() {
     if (!summary || !video) return;
     setSaveStatus("saving");
     try {
-      await saveToObsidian(summary.markdown, video.title);
+      const filename = `${video.channel} --- ${video.title}`;
+      await saveToObsidian(summary.markdown, filename);
+      if (transcript) {
+        await saveToObsidian(transcript, filename, "_transcripts");
+      }
       setSaveStatus("saved");
       setTimeout(() => setSaveStatus("idle"), 2000);
     } catch {
       setSaveStatus("error");
       setTimeout(() => setSaveStatus("idle"), 3000);
     }
-  }, [summary, video]);
+  }, [summary, transcript, video]);
 
   const handleCopy = useCallback(async () => {
     const text = viewingEntry?.summary.markdown ?? summary?.markdown;

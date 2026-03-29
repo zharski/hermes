@@ -19,7 +19,7 @@ def sanitize_filename(name: str) -> str:
     return name[:200]
 
 
-def save_note(content: str, filename: str, settings: Settings) -> str:
+def save_note(content: str, filename: str, settings: Settings, subfolder: str | None = None) -> str:
     """Write a markdown file to the Obsidian vault.
 
     Returns the full path of the written file.
@@ -38,6 +38,8 @@ def save_note(content: str, filename: str, settings: Settings) -> str:
         raise ValueError("Filename contains no valid characters")
 
     vault_dir = Path(settings.vault_path) / settings.vault_subfolder
+    if subfolder:
+        vault_dir = vault_dir / subfolder
     vault_dir.mkdir(parents=True, exist_ok=True)
 
     file_path = vault_dir / f"{safe_name}.md"

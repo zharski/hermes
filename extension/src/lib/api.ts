@@ -52,13 +52,18 @@ export async function summarize(
 
   const decoder = new TextDecoder();
   let result: SummaryResult | null = null;
+  let buffer = "";
 
   while (true) {
     const { done, value } = await reader.read();
     if (done) break;
 
-    const text = decoder.decode(value, { stream: true });
-    for (const line of text.split("\n")) {
+    buffer += decoder.decode(value, { stream: true });
+    const lines = buffer.split("\n");
+    // Keep the last (possibly incomplete) line in the buffer
+    buffer = lines.pop() ?? "";
+
+    for (const line of lines) {
       if (!line.startsWith("data: ")) continue;
       const data = JSON.parse(line.slice(6));
 
@@ -85,12 +90,15 @@ export async function summarize(
 export async function saveToObsidian(
   content: string,
   filename: string,
+  subfolder?: string,
 ): Promise<{ success: boolean; path: string }> {
   const base = await getBackendUrl();
+  const body: Record<string, string> = { content, filename };
+  if (subfolder) body.subfolder = subfolder;
   const res = await fetch(`${base}/api/save`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ content, filename }),
+    body: JSON.stringify(body),
   });
   if (!res.ok) {
     const err = await res.json().catch(() => ({ detail: res.statusText }));

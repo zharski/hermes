@@ -1,3 +1,4 @@
+import logging
 import math
 from collections.abc import AsyncGenerator, Awaitable, Callable
 
@@ -5,6 +6,8 @@ from openai import AsyncOpenAI
 
 from app.config import Settings
 from app.models import ChapterInput, ChapterSummary, SummaryResult
+
+logger = logging.getLogger(__name__)
 
 ProgressCallback = Callable[[dict], Awaitable[None]]
 
@@ -196,12 +199,17 @@ async def summarize_single(
     has_chapters = bool(chapters)
     system_prompt = settings.summary_prompt_chapters if has_chapters else settings.summary_prompt
 
+    logger.info("[summarize_single] has_chapters=%s", has_chapters)
+    logger.info("[summarize_single] system_prompt: %s", system_prompt[:200])
+
     user_content = (
         f"Video: {video_title}\n"
         f"Channel: {channel_name}\n"
     )
     if has_chapters:
-        user_content += f"\n{_build_chapters_context(chapters)}\n"
+        chapters_ctx = _build_chapters_context(chapters)
+        logger.info("[summarize_single] chapters_context:\n%s", chapters_ctx)
+        user_content += f"\n{chapters_ctx}\n"
     user_content += f"\nTranscript:\n{transcript}"
 
     response = await client.chat.completions.create(
@@ -213,8 +221,16 @@ async def summarize_single(
     )
 
     raw_output = response.choices[0].message.content or ""
+    logger.info("[summarize_single] raw LLM output (first 500 chars):\n%s", raw_output[:500])
+
     if has_chapters:
-        return _parse_chapter_summary(raw_output, video_title, channel_name, settings)
+        result = _parse_chapter_summary(raw_output, video_title, channel_name, settings)
+        logger.info(
+            "[summarize_single] parsed chapters=%d, tldr_len=%d",
+            len(result.chapters) if result.chapters else 0,
+            len(result.tldr),
+        )
+        return result
     return _parse_summary(raw_output, video_title, channel_name, settings)
 
 

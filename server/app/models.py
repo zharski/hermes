@@ -62,6 +62,7 @@ class SummaryResult(CamelModel):
 class SaveRequest(CamelModel):
     content: str
     filename: str
+    subfolder: str | None = None
 
 
 class SaveResponse(CamelModel):

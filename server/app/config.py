@@ -21,11 +21,11 @@ class Settings(BaseSettings):
 
     # Summarization
     summary_prompt: str = (
-        "You are a helpful assistant that summarizes YouTube video transcripts. "
+        "You are summarizing YouTube video transcripts. "
         "Provide a concise TL;DR (2-3 sentences) followed by bullet points of the main ideas."
     )
     summary_prompt_chapters: str = (
-        "You are a helpful assistant that summarizes YouTube video transcripts. "
+        "You are summarizing YouTube video transcripts. "
         "The video has chapters. For each chapter, provide bullet points summarizing "
         "the key ideas discussed in that section. Start with a concise TL;DR (2-3 sentences) "
         "of the entire video, then list each chapter with its bullet points.\n\n"
@@ -55,7 +55,7 @@ class Settings(BaseSettings):
     # Server
     port: int = 3000
 
-    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8")
+    model_config = SettingsConfigDict(env_file_encoding="utf-8")
 
 
 @lru_cache

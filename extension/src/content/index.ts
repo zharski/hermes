@@ -8,58 +8,97 @@ function getVideoId(): string | null {
   return params.get("v");
 }
 
-function extractChapters(): Chapter[] {
+function extractChaptersFromScript(): Chapter[] {
   const chapters: Chapter[] = [];
 
-  // Try structured data from ytInitialPlayerResponse embedded in the page
   try {
     const scripts = document.querySelectorAll("script");
     for (const script of scripts) {
       const text = script.textContent ?? "";
-      if (!text.includes("ytInitialPlayerResponse")) continue;
 
-      const match = text.match(
-        /ytInitialPlayerResponse\s*=\s*(\{.+?\});/s,
-      );
-      if (!match) continue;
+      // Try ytInitialData (most reliable source for chapters)
+      for (const varName of ["ytInitialData", "ytInitialPlayerResponse"]) {
+        if (!text.includes(varName)) continue;
 
-      const data = JSON.parse(match[1]);
-      const markers =
-        data?.videoDetails?.shortDescription
-          ? undefined
-          : undefined;
+        const match = text.match(
+          new RegExp(`${varName}\\s*=\\s*(\\{.+\\});`, "s"),
+        );
+        if (!match) continue;
 
-      // Chapters live in engagementPanels → macroMarkersListRenderer
-      const panels = data?.engagementPanels ?? [];
-      for (const panel of panels) {
-        const renderer =
-          panel?.engagementPanelSectionListRenderer?.content
-            ?.macroMarkersListRenderer;
-        if (!renderer) continue;
-
-        for (const item of renderer.contents ?? []) {
-          const marker = item?.macroMarkersListItemRenderer;
-          if (!marker) continue;
-
-          const title =
-            marker.title?.simpleText ??
-            marker.title?.runs?.map((r: { text: string }) => r.text).join("") ??
-            "";
-          const startSeconds = marker.onTap?.watchEndpoint?.startTimeSeconds ?? 0;
-
-          if (title) {
-            chapters.push({ title, startSeconds });
-          }
+        let data: Record<string, unknown>;
+        try {
+          data = JSON.parse(match[1]);
+        } catch {
+          continue;
         }
-      }
 
-      if (chapters.length > 0) return chapters;
+        // Walk the object tree to find macroMarkersListRenderer
+        const found = findChapterMarkers(data);
+        if (found.length > 0) return found;
+      }
     }
   } catch {
-    // Fall through to DOM extraction
+    // Silent fail — DOM fallback will handle it
   }
 
-  // Fallback: extract from rendered DOM chapter elements
+  return chapters;
+}
+
+function findChapterMarkers(obj: unknown): Chapter[] {
+  if (obj === null || typeof obj !== "object") return [];
+
+  const record = obj as Record<string, unknown>;
+
+  // Check if this is the macroMarkersListRenderer
+  if (record.macroMarkersListRenderer) {
+    const renderer = record.macroMarkersListRenderer as Record<string, unknown>;
+    const contents = renderer.contents as Array<Record<string, unknown>> | undefined;
+    if (!contents) return [];
+
+    const chapters: Chapter[] = [];
+    for (const item of contents) {
+      const marker = item.macroMarkersListItemRenderer as Record<string, unknown> | undefined;
+      if (!marker) continue;
+
+      const titleObj = marker.title as Record<string, unknown> | undefined;
+      const title =
+        (titleObj?.simpleText as string) ??
+        (titleObj?.runs as Array<{ text: string }> | undefined)
+          ?.map((r) => r.text)
+          .join("") ??
+        "";
+
+      const onTap = marker.onTap as Record<string, unknown> | undefined;
+      const endpoint = onTap?.watchEndpoint as Record<string, unknown> | undefined;
+      const startSeconds = (endpoint?.startTimeSeconds as number) ?? 0;
+
+      if (title) {
+        chapters.push({ title, startSeconds });
+      }
+    }
+    return chapters;
+  }
+
+  // Recurse into arrays and objects
+  if (Array.isArray(record)) {
+    for (const item of record) {
+      const result = findChapterMarkers(item);
+      if (result.length > 0) return result;
+    }
+  } else {
+    for (const value of Object.values(record)) {
+      const result = findChapterMarkers(value);
+      if (result.length > 0) return result;
+    }
+  }
+
+  return [];
+}
+
+function extractChaptersFromDOM(): Chapter[] {
+  const chapters: Chapter[] = [];
+
+  // Try the chapter panel elements
   const items = document.querySelectorAll(
     "ytd-macro-markers-list-item-renderer",
   );
@@ -73,7 +112,34 @@ function extractChapters(): Chapter[] {
     }
   }
 
+  // Also try the chapter markers in the progress bar
+  if (chapters.length === 0) {
+    const descriptionEl = document.querySelector(
+      "ytd-watch-metadata #description-inner",
+    );
+    if (descriptionEl) {
+      const descText = descriptionEl.textContent ?? "";
+      const timePattern = /(?:^|\n)\s*((?:\d{1,2}:)?\d{1,2}:\d{2})\s+(.+)/g;
+      let match: RegExpExecArray | null;
+      while ((match = timePattern.exec(descText)) !== null) {
+        chapters.push({
+          title: match[2].trim(),
+          startSeconds: parseTimestamp(match[1]),
+        });
+      }
+    }
+  }
+
   return chapters;
+}
+
+function extractChapters(): Chapter[] {
+  // Try script data first (works on initial page load)
+  const fromScript = extractChaptersFromScript();
+  if (fromScript.length > 0) return fromScript;
+
+  // Fall back to DOM (works after SPA navigation)
+  return extractChaptersFromDOM();
 }
 
 function parseTimestamp(ts: string): number {

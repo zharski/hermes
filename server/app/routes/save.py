@@ -13,7 +13,7 @@ async def save_to_vault(
     settings: Settings = Depends(get_settings),
 ) -> SaveResponse:
     try:
-        path = save_note(request.content, request.filename, settings)
+        path = save_note(request.content, request.filename, settings, request.subfolder)
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     except OSError as exc:

@@ -12,6 +12,7 @@ extension/src/**/*.js
 # Environment
 .env
 .env.local
+.vault-link
 
 # Python
 __pycache__/
