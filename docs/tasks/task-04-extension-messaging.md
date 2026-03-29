@@ -1,7 +1,7 @@
 ---
 id: task-04
 title: "Build extension messaging (content script + service worker)"
-status: pending
+status: done
 priority: high
 blocked_by: []
 blocks: [task-05, task-06]

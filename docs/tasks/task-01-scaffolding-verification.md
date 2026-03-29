@@ -1,7 +1,7 @@
 ---
 id: task-01
 title: "Verify project scaffolding"
-status: pending
+status: done
 priority: critical
 blocked_by: []
 blocks: [task-02a]
