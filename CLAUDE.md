@@ -8,14 +8,9 @@ A Chrome extension with a side panel that generates AI summaries of YouTube vide
 - `docs/requirements/REQUIREMENTS.md` — full functional and non-functional requirements
 - `docs/architecture/ARCHITECTURE.md` — system design, data flow, component details, API contracts
 - `docs/conventions/CONVENTIONS.md` — coding standards for all technologies used
-- `docs/tasks/TASKS.md` — task index with links to individual task files
-- `docs/tasks/task-*.md` — individual task files with YAML frontmatter and detailed implementation guidance
 
 ## Current State
 
-- **Task 01 (Scaffolding): pending** — needs verification
-- **Task 02a (Server foundation): NEXT** — blocked by Task 01
-- **Task 04 (Extension messaging): READY** — can start in parallel with server tasks
 - **Dependencies: EMPTY** — extension `package.json` has empty deps; server has no Python deps yet
 - **LLM providers:** OpenAI + Gemini supported (configurable via `LLM_PROVIDER` env var)
 
