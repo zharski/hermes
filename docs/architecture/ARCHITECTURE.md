@@ -310,8 +310,6 @@ hermes/
 │   │   └── ARCHITECTURE.md
 │   ├── conventions/
 │   │   └── CONVENTIONS.md
-│   └── tasks/
-│       └── TASKS.md
 │
 ├── extension/                    # Chrome Extension (Manifest V3)
 │   ├── public/
